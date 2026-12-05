@@ -1,3 +1,8 @@
+This fork
+=======
+
+This is an attempt at removing the popup overlay message when starting games for my personal use. so far no success
+
 ReShade
 =======
 
