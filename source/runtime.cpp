@@ -3499,7 +3499,7 @@ void reshade::runtime::reload_effects(bool force_load_all)
 
 #if RESHADE_GUI
 	_preset_is_modified = false;
-	_show_splash = true; // Always show splash bar when reloading everything
+	_show_splash = false; // NEVER EVER show splash bar when reloading everything (I probably broke something by doing this but whatever)
 	_reload_count++;
 #endif
 	_last_reload_successful = true;
