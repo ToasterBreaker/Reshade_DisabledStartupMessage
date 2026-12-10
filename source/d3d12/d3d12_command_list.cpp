@@ -32,7 +32,7 @@ D3D12GraphicsCommandList::~D3D12GraphicsCommandList()
 #endif
 }
 
-D3D12GraphicsCommandList *D3D12GraphicsCommandList::wrap(D3D12Device *device, ID3D12GraphicsCommandList *original, REFIID riid)
+D3D12GraphicsCommandList *D3D12GraphicsCommandList::wrap(D3D12Device *device, IUnknown *original, REFIID riid)
 {
 	assert(original != nullptr);
 
@@ -45,7 +45,18 @@ D3D12GraphicsCommandList *D3D12GraphicsCommandList::wrap(D3D12Device *device, ID
 		return nullptr;
 	}
 
-	const auto command_list_proxy = new D3D12GraphicsCommandList(device, original);
+	com_ptr<ID3D12GraphicsCommandList> command_list;
+	if (version == 0)
+	{
+		if (FAILED(original->QueryInterface(&command_list)))
+			return nullptr;
+	}
+	else
+	{
+		command_list.reset(static_cast<ID3D12GraphicsCommandList *>(original));
+	}
+
+	const auto command_list_proxy = new D3D12GraphicsCommandList(device, command_list.get());
 	command_list_proxy->check_and_upgrade_interface(riid);
 
 	return command_list_proxy;
@@ -76,6 +87,7 @@ bool D3D12GraphicsCommandList::check_interface(REFIID riid, unsigned short &vers
 		__uuidof(ID3D12GraphicsCommandList10), // {7013C015-D161-4B63-A08C-238552DD8ACC}
 		__uuidof(ID3D12GraphicsCommandList11), // {823AEE5B-C932-4B15-B4C4-4A28E7C34DEA}
 		__uuidof(ID3D12GraphicsCommandList12), // {9524EA5E-C1B0-4FE5-A203-A75ABC5D8E3A}
+		__uuidof(ID3D12GraphicsCommandList13), // {6D12206E-D404-44F7-9D86-5495F87C6F3F}
 	};
 
 	for (; version < std::size(iid_lookup); ++version)
@@ -1556,6 +1568,13 @@ void   STDMETHODCALLTYPE D3D12GraphicsCommandList::FillBuffers(UINT NumFillDescs
 	assert(_interface_version >= 12);
 
 	static_cast<ID3D12GraphicsCommandList12 *>(_orig)->FillBuffers(NumFillDescs, pFillDescs);
+}
+
+void   STDMETHODCALLTYPE D3D12GraphicsCommandList::ConvertLinearAlgebraMatrix(const D3D12_LINEAR_ALGEBRA_MATRIX_CONVERSION_INFO *pDesc, UINT DescCount)
+{
+	assert(_interface_version >= 13);
+
+	static_cast<ID3D12GraphicsCommandList13 *>(_orig)->ConvertLinearAlgebraMatrix(pDesc, DescCount);
 }
 
 #if RESHADE_ADDON >= 2
